@@ -197,3 +197,35 @@ test('identify: scale run mode allows several notes per string', async ({ page }
   await page.getByTestId('mode-chord').click();
   await expect(page.getByTestId('scale-result')).not.toContainText('Play two or more notes');
 });
+
+test('jam: type chords, get key, scales with fit, chords that fit and part ideas', async ({ page }) => {
+  await page.getByTestId('jam-input').fill('Am F C E7');
+  await page.getByTestId('jam-input').press('Enter');
+  await expect(page.getByTestId('jam-chip')).toHaveCount(4);
+  await expect(page.getByTestId('jam-key').first()).toContainText('A minor');
+  const scales = page.getByTestId('jam-scales');
+  await expect(scales.locator('li').first()).toContainText('A Natural Minor');
+  await expect(scales.locator('li').first()).toContainText('switch to');
+  // tap a scale: shows on the neck
+  await scales.locator('.sname').first().click();
+  await expect(page.locator('.overlay-bar')).toContainText('A Natural Minor');
+  await expect(page.getByTestId('jam-fits')).toContainText('Dm');
+  await expect(page.getByTestId('jam-ideas')).toContainText('Relative major');
+  // persists across reload
+  await page.reload();
+  await expect(page.getByTestId('jam-chip')).toHaveCount(4);
+});
+
+test('jam: add identified chord, remove a chip, save as song', async ({ page }) => {
+  await page.getByTestId('quick-input').fill('x32010');
+  await page.getByTestId('quick-input').press('Enter');
+  await page.getByTestId('add-jam').click();
+  await page.getByTestId('jam-input').fill('G Am');
+  await page.getByTestId('jam-input').press('Enter');
+  await expect(page.getByTestId('jam-chip')).toHaveCount(3);
+  await page.getByTestId('jam-chip').nth(2).locator('.main').click();
+  await page.getByTestId('jam-remove').click();
+  await expect(page.getByTestId('jam-chip')).toHaveCount(2);
+  await page.getByTestId('jam-save').click();
+  await expect(page).toHaveURL(/#\/song/);
+});

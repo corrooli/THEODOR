@@ -24,7 +24,7 @@ export function keyPcs(k: Key, includeMinorVariants = true): Set<number> {
 }
 
 /** Pitch classes that define the chord (required tones + bass), ignoring optional tones. */
-function corePcs(ci: ChordInfo): number[] {
+export function corePcs(ci: ChordInfo): number[] {
   const out = ci.tones.filter(t => !t.opt).map(t => t.pc);
   if (!out.includes(ci.bass)) out.push(ci.bass);
   return out;

@@ -2,6 +2,7 @@
 import type { ChordRef } from '../core/chords';
 import type { ScaleRef } from '../core/scales';
 import type { Level } from '../core/intervals';
+import type { Key } from '../core/analysis';
 import { DEMO_SONGS, newSong, normalizeSong, songFromText, type Song } from './song';
 import { findTuning, type InstrumentId } from './instruments';
 import { setMuted } from './audio';
@@ -20,11 +21,20 @@ export interface Settings {
   leftHanded: boolean;
   sound: boolean;
   theme: 'dark' | 'light';
+  /** Jam pad: show Roman numerals and cadences */
+  jamAnalysis: boolean;
+}
+
+/** The jam pad: a loose list of chords, no song structure. key null = detect. */
+export interface Jam {
+  chords: ChordRef[];
+  key: Key | null;
 }
 
 const SETTINGS_KEY = 'theodor.settings.v1';
 const SONGS_KEY = 'theodor.songs.v1';
 const CURRENT_KEY = 'theodor.current.v1';
+const JAM_KEY = 'theodor.jam.v1';
 
 function load<T>(key: string, fallback: T): T {
   try {
@@ -40,7 +50,7 @@ function save(key: string, value: unknown) {
 
 const defaultSettings: Settings = {
   level: 'jazz', instrument: 'guitar', guitarTuning: 'Standard E', bassTuning: '4-String Standard',
-  frets: 15, showPiano: true, labels: 'notes', leftHanded: false, sound: true,
+  frets: 15, showPiano: true, labels: 'notes', leftHanded: false, sound: true, jamAnalysis: true,
   theme: typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
 };
 
@@ -56,10 +66,16 @@ function loadSongs(): Song[] {
   return [newSong('My first jam'), ...DEMO_SONGS.map(d => songFromText(d.title, d.text, d.tempo))];
 }
 
+function loadJam(): Jam {
+  const j = load<Jam>(JAM_KEY, { chords: [], key: null });
+  return { chords: Array.isArray(j.chords) ? j.chords.filter(c => c && typeof c.root === 'number' && typeof c.q === 'string') : [], key: j.key ?? null };
+}
+
 class AppState {
   view = $state<View>('capture');
   settings = $state<Settings>(load(SETTINGS_KEY, defaultSettings));
   songs = $state<Song[]>(loadSongs());
+  jam = $state<Jam>(loadJam());
   currentId = $state<string>('');
   detail = $state<Detail>(null);
   lookupOpen = $state(false);
@@ -107,6 +123,7 @@ class AppState {
   persist() {
     save(SETTINGS_KEY, this.settings);
     save(SONGS_KEY, this.songs);
+    save(JAM_KEY, this.jam);
     try { localStorage.setItem(CURRENT_KEY, this.currentId); } catch { /* ignore */ }
     setMuted(!this.settings.sound);
   }

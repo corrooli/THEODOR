@@ -26,6 +26,7 @@
   $effect(() => {
     JSON.stringify(app.settings);
     JSON.stringify(app.songs);
+    JSON.stringify(app.jam);
     void app.currentId;
     clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => app.persist(), 250);
@@ -97,7 +98,7 @@
 
     <nav class="tabs" aria-label="Main">
       {#each NAV as n}
-        <button class="tab" class:on={app.view === n.id} onclick={() => go(n.id)} title={n.hint} data-view={n.id}>
+        <button class="tab" class:on={app.view === n.id} onclick={() => go(n.id)} title="{n.label}: {n.hint}" aria-label={n.label} data-view={n.id}>
           <Icon name={n.icon} size={17} />
           <span>{n.label}</span>
         </button>
@@ -143,7 +144,7 @@
 
   <nav class="bottom-tabs" aria-label="Main (mobile)">
     {#each NAV as n}
-      <button class:on={app.view === n.id} onclick={() => go(n.id)} data-view={n.id}>
+      <button class:on={app.view === n.id} onclick={() => go(n.id)} data-view={n.id} aria-label={n.label}>
         <Icon name={n.icon} size={20} />
         <span>{n.label}</span>
       </button>
@@ -197,6 +198,8 @@
   .bottom-tabs { display: none; }
 
   @media (max-width: 1100px) { .search { min-width: 0; } .search-label, .search kbd, .level { display: none; } }
+  /* Not enough room for every label: inactive tabs collapse to icons */
+  @media (max-width: 1000px) and (min-width: 821px) { .tab:not(.on) span { display: none; } .tab:not(.on) { padding: 0.45rem 0.7rem; } }
   @media (max-width: 820px) {
     .tabs, .search { display: none; }
     .main { padding-bottom: 6rem; }
@@ -213,4 +216,5 @@
     .bottom-tabs button.on { color: var(--text); background: var(--surface-3); }
     .bottom-tabs button.on :global(svg) { color: var(--brand-2); }
   }
+  @media (max-width: 359px) { .bottom-tabs button span { display: none; } .bottom-tabs button { padding: 0.6rem 0; } }
 </style>

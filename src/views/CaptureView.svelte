@@ -16,6 +16,9 @@
   import { addToSong, playChord, chordFretMarks, chordKeyMarks, fretsToMidis, instrumentTimbre, scaleFretMarks, scaleKeyMarks, voicingsFor } from '../lib/helpers';
   import { playNote, strum } from '../lib/audio';
   import { fk } from '../ui/marks';
+  import JamBar from '../ui/JamBar.svelte';
+  import JamResults from '../ui/JamResults.svelte';
+  import { jam } from '../lib/jam.svelte';
 
   const n = $derived(app.tuning.length);
   const frets = $derived(app.capture.frets.length === n ? app.capture.frets : Array(n).fill(-1));
@@ -98,19 +101,25 @@
     if (i >= 0) { app.overlayChord = null; toggleKey(60 + i); }
   }
 
+  // The chord a scale overlay is coloured against: inspected chord, else the selected jam chip, else what you played
+  const against = $derived(overlayChord ?? jam.selInfo ?? best);
+  const jamActive = $derived(jam.chords.length > 0);
+  const showCards = $derived(!jamActive || midis.length > 0 || !!overlayChord);
   const fretMarks = $derived.by(() => {
     if (overlayScale) {
-      const m = scaleFretMarks(overlayScale, best);
+      const m = scaleFretMarks(overlayScale, against);
       // keep played notes visible as solid dots on top of the scale
       for (const key of spots) { const prev = m.get(key); m.set(key, { ...(prev ?? { fn: 'none', text: '' }), kind: 'on', text: prev?.text ?? '' }); }
       return m;
     }
     if (overlayChord) return chordFretMarks(overlayChord, inspectVoicing?.frets ?? null, overlayChord.pcs, true);
+    if (!midis.length && jam.selInfo) return chordFretMarks(jam.selInfo, null, jam.selInfo.pcs, true);
     return chordFretMarks(best, multi ? spots : frets, pcs, true);
   });
   const keyMarks = $derived.by(() => {
-    if (overlayScale) return scaleKeyMarks(overlayScale, best, 36, 84);
+    if (overlayScale) return scaleKeyMarks(overlayScale, against, 36, 84);
     if (overlayChord) return chordKeyMarks(overlayChord, pianoVoicing(overlayChord.root, overlayChord.qi, overlayChord.bass), overlayChord.pcs, true, 36, 84);
+    if (!midis.length && jam.selInfo) return chordKeyMarks(jam.selInfo, [], jam.selInfo.pcs, true, 36, 84);
     return chordKeyMarks(best, app.capture.keys, pcs, true, 36, 84);
   });
 
@@ -219,9 +228,11 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="capture">
-  <section class="hero card">
+  <JamBar />
+
+  <section class="hero card" class:compact={jamActive}>
     <div class="hero-head">
-      <div>
+      <div class="intro">
         <div class="eyebrow">Identify · reverse chord & scale search</div>
         <h1>Play it. THEODOR names it.</h1>
         <p class="muted">Tap frets or keys{midiStatus === 'on' ? ', or play your MIDI keyboard' : ''}. Every chord and scale that fits shows up instantly.</p>
@@ -236,7 +247,7 @@
       <div class="overlay-bar">
         <Icon name="eye" size={16} />
         {#if overlayScale}
-          <span>Showing <strong>{pretty(overlayScale.name)}</strong> across the neck{best ? `, coloured against ${best.symbol}` : ''}</span>
+          <span>Showing <strong>{pretty(overlayScale.name)}</strong> across the neck{against ? `, coloured against ${pretty(against.symbol)}` : ''}</span>
         {/if}
         <span class="sp"></span>
         <button class="btn sm ghost" onclick={() => (app.overlayScale = null)}>Hide</button>
@@ -277,7 +288,8 @@
     </div>
   </section>
 
-  <div class="results">
+  {#if showCards}
+  <div class="results" class:single={jamActive && !midis.length}>
     <section class="card result" data-testid="chord-result">
       {#if overlayChord}
         <div class="best">
@@ -289,7 +301,8 @@
           <div class="best-actions">
             <button class="btn sm primary" onclick={() => playChord(overlayChord.ref, { voicing: inspectVoicing })}><Icon name="play" size={14} /> Strum</button>
             <button class="btn sm" onclick={() => playChord(overlayChord.ref, { voicing: inspectVoicing, arp: true })}>Arpeggio</button>
-            <button class="btn icon sm" onclick={() => addToSong([overlayChord.ref])} aria-label="Add to song" title="Add to song"><Icon name="plus" size={14} /></button>
+            <button class="btn sm" onclick={() => jam.add([overlayChord.ref])} title="Add to your jam" data-testid="inspect-jam"><Icon name="plus" size={14} /> Jam</button>
+            <button class="btn icon sm ghost" onclick={() => addToSong([overlayChord.ref])} aria-label="Add to song" title="Add to song"><Icon name="layers" size={14} /></button>
             <button class="btn icon sm ghost" onclick={() => (app.overlayChord = null)} aria-label="Close inspector" title={midis.length ? 'Back to your notes (Esc)' : 'Close (Esc)'} data-testid="inspect-close"><Icon name="x" size={14} /></button>
           </div>
         </div>
@@ -348,7 +361,8 @@
             <p class="muted">{pretty(best.fullName)}{best.inv ? ' · ' + best.inv : ''} · {describe(matches[0])}{interval ? ' · ' + interval : ''}</p>
           </div>
           <div class="best-actions">
-            <button class="btn sm primary" onclick={() => addToSong([best.ref])}><Icon name="plus" size={14} /> Add to song</button>
+            <button class="btn sm primary" onclick={() => jam.add([best.ref])} title="Add to your jam" data-testid="add-jam"><Icon name="plus" size={14} /> Jam</button>
+            <button class="btn icon sm ghost" onclick={() => addToSong([best.ref])} aria-label="Add to song" title="Add to song"><Icon name="layers" size={14} /></button>
             <button class="btn sm" onclick={() => inspect(best.ref)} data-testid="inspect"><Icon name="eye" size={14} /> Inspect</button>
             <button class="btn icon sm ghost" onclick={() => (app.detail = { kind: 'chord', ref: best.ref })} aria-label="More about this chord" title="Scales & details"><Icon name="info" size={14} /></button>
           </div>
@@ -382,6 +396,7 @@
       {/if}
     </section>
 
+    {#if !(jamActive && !midis.length)}
     <section class="card result" data-testid="scale-result">
       <div class="eyebrow">Scales containing these notes</div>
       {#if scales.length}
@@ -402,7 +417,11 @@
         <p class="muted">Play two or more notes to see every scale they fit in.</p>
       {/if}
     </section>
+    {/if}
   </div>
+  {/if}
+
+  {#if jamActive}<JamResults />{/if}
 </div>
 
 <style>
@@ -422,6 +441,10 @@
   .notes { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; font-size: 0.85rem; }
   .chip.static { cursor: default; }
   .results { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.2rem; }
+  .results.single { grid-template-columns: 1fr; }
+  .hero.compact .intro { display: none; }
+  .hero.compact .hero-head { justify-content: flex-end; }
+  @media (max-width: 600px) { .intro p { display: none; } .quick { width: 100%; } }
   .result { padding: 1.2rem 1.4rem; display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
   .best { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
   .sym { font-size: clamp(2.4rem, 5vw, 3.4rem); }
