@@ -63,7 +63,18 @@
   </section>
 
   <section class="card col">
-    <div class="eyebrow">Chords that fit</div>
+    {#if jam.next.length}
+      <div class="eyebrow">Good next after <Sym symbol={sym(jam.chords[jam.chords.length - 1])} /></div>
+      <div class="nexts" data-testid="jam-next">
+        {#each jam.next as r}
+          <span class="nx {r.rating}">
+            <button class="play" onclick={() => playChord(r.ref)} title={r.reason}><b><Sym symbol={sym(r.ref)} /></b><small>{r.reason}</small></button>
+            <button class="plus" onclick={() => addOne(r.ref)} aria-label="Add {sym(r.ref)} to jam"><Icon name="plus" size={12} /></button>
+          </span>
+        {/each}
+      </div>
+    {/if}
+    <div class="eyebrow" class:sub={jam.next.length > 0}>Chords that fit</div>
     <div class="fits" data-testid="jam-fits">
       {#each jam.fits.diatonic as f}
         <span class="fchip" class:used={f.used}>
@@ -135,6 +146,17 @@
   .fchip .plus { border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--text-2); width: 32px; cursor: pointer; display: grid; place-items: center; }
   .fchip .plus:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
 
+  .nexts { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.35rem; }
+  .nx { display: flex; align-items: stretch; border-radius: 12px; border: 1.5px solid var(--rc); background: color-mix(in srgb, var(--rc) 9%, var(--surface-2)); overflow: hidden; }
+  .nx.strong { --rc: var(--fn-ext); }
+  .nx.smooth { --rc: var(--border-strong); }
+  .nx.surprise { --rc: var(--brand-3); border-style: dashed; }
+  .nx .play { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0.05rem; min-height: 44px; padding: 0.35rem 0.7rem; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; }
+  .nx .play:hover { background: var(--surface-3); }
+  .nx b { font-family: var(--font-display); font-size: 1rem; }
+  .nx small { font-size: 0.72rem; color: var(--text-2); line-height: 1.25; }
+  .nx .plus { border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--text-2); width: 34px; cursor: pointer; display: grid; place-items: center; }
+  .nx .plus:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
   .ideas li { display: flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.4rem 0.45rem 0.8rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); }
   .ideas li.on { border-color: var(--accent); }
   .itext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }

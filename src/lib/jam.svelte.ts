@@ -2,6 +2,7 @@
 import { infoOf, parseChordSymbol, type ChordRef } from '../core/chords';
 import { analyzeSong, keyEq, type Key } from '../core/analysis';
 import { jamFits, jamKeys, jamPatterns, jamScales, partIdeas } from '../core/jam';
+import { rankNext, type Rated } from '../core/guide';
 import { playSequence } from './audio';
 import { chordMidis, instrumentTimbre, playChord } from './helpers';
 import { chordItem, newSong } from './song';
@@ -21,6 +22,15 @@ class JamModel {
   patterns = $derived(this.key ? jamPatterns(this.chords, this.key) : []);
   scales = $derived(jamScales(this.chords, this.key, app.settings.level));
   fits = $derived(this.key ? jamFits(this.chords, this.key, app.settings.level) : { diatonic: [], spice: [] });
+  /** Good chords to play after the last chip, rated by the progression guide */
+  next = $derived.by((): Rated[] => {
+    if (!this.key || !this.chords.length) return [];
+    const cands = [...this.fits.diatonic, ...this.fits.spice].map(f => f.ref);
+    const ranked = rankNext(this.chords, cands, this.key, { goal: 'free', length: 4 }).filter(r => r.rating !== 'weak');
+    const strong = ranked.filter(r => r.rating === 'strong').slice(0, 2);
+    const rest = ranked.filter(r => r.rating === 'smooth').slice(0, 3 - strong.length);
+    return [...strong, ...rest, ...ranked.filter(r => r.rating === 'surprise').slice(0, 1)];
+  });
   ideas = $derived(this.key ? partIdeas(this.chords, this.key, app.settings.level) : []);
   selInfo = $derived(this.sel >= 0 && this.sel < this.chords.length ? infoOf(this.chords[this.sel]) : null);
   /** index of the chip being played by the loop, -1 = none */

@@ -3,6 +3,7 @@ import type { ChordRef } from '../core/chords';
 import type { ScaleRef } from '../core/scales';
 import type { Level } from '../core/intervals';
 import type { Key } from '../core/analysis';
+import type { Goal } from '../core/guide';
 import { DEMO_SONGS, newSong, normalizeSong, songFromText, type Song } from './song';
 import { findTuning, type InstrumentId } from './instruments';
 import { setMuted } from './audio';
@@ -23,6 +24,10 @@ export interface Settings {
   theme: 'dark' | 'light';
   /** Jam pad: show Roman numerals and cadences */
   jamAnalysis: boolean;
+  /** Explore: progression guide on/off, its goal and phrase length */
+  guide: boolean;
+  guideGoal: Goal;
+  guideLen: 4 | 8;
 }
 
 /** The jam pad: a loose list of chords, no song structure. key null = detect. */
@@ -50,7 +55,7 @@ function save(key: string, value: unknown) {
 
 const defaultSettings: Settings = {
   level: 'jazz', instrument: 'guitar', guitarTuning: 'Standard E', bassTuning: '4-String Standard',
-  frets: 15, showPiano: true, labels: 'notes', leftHanded: false, sound: true, jamAnalysis: true,
+  frets: 15, showPiano: true, labels: 'notes', leftHanded: false, sound: true, jamAnalysis: true, guide: false, guideGoal: 'loop', guideLen: 4,
   theme: typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
 };
 

@@ -229,3 +229,20 @@ test('jam: add identified chord, remove a chip, save as song', async ({ page }) 
   await page.getByTestId('jam-save').click();
   await expect(page).toHaveURL(/#\/song/);
 });
+
+test('explore: guide rates cells, coaches and reports the phrase', async ({ page }) => {
+  await nav(page, 'explore');
+  await page.getByTestId('guide-toggle').click();
+  await expect(page.getByTestId('coach')).toContainText('Bar 1 of 4');
+  await expect(page.locator('[data-testid=board-cell][data-rating=strong]').first()).toBeVisible();
+  await expect(page.locator('[data-testid=board-cell][data-rating=weak]').first()).toBeAttached();
+  for (let i = 0; i < 4; i++) await page.getByTestId('guide-pick').first().click();
+  await expect(page.getByTestId('phrase-report')).toContainText('Goal');
+  await expect(page.getByTestId('coach')).toContainText('Bar 1 of 4');
+});
+
+test('jam: suggests good next chords', async ({ page }) => {
+  await page.getByTestId('jam-input').fill('C F');
+  await page.getByTestId('jam-input').press('Enter');
+  await expect(page.getByTestId('jam-next')).toContainText('G');
+});
