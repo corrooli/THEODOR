@@ -31,11 +31,9 @@
       <g class="key white {m ? `${m.kind} fn-${m.fn}` : ''}" class:ping={pings.has(k.midi)} role="button" tabindex="-1"
         aria-label={SHARP[k.midi % 12] + (Math.floor(k.midi / 12) - 1)} onclick={() => onToggle?.(k.midi)} onkeydown={() => {}} data-midi={k.midi}>
         <rect x={k.x + 0.5} y="0.5" width={WW - 1} height={WH} rx="4" />
-        {#if m && m.kind !== 'scale'}
+        {#if m}
           <circle cx={k.x + WW / 2} cy={WH - 20} r="9" class="dot" />
           <text x={k.x + WW / 2} y={WH - 16.5} text-anchor="middle" class="lbl">{pretty(m.text)}</text>
-        {:else if m}
-          <circle cx={k.x + WW / 2} cy={WH - 20} r="4" class="dot" />
         {:else if k.midi % 12 === 0}
           <text x={k.x + WW / 2} y={WH - 8} text-anchor="middle" class="oct">C{Math.floor(k.midi / 12) - 1}</text>
         {/if}
@@ -50,7 +48,7 @@
         {#if m && m.kind !== 'scale'}
           <circle cx={k.x + BW / 2} cy={BH - 14} r="7" class="dot" />
         {:else if m}
-          <circle cx={k.x + BW / 2} cy={BH - 14} r="3.5" class="dot" />
+          <circle cx={k.x + BW / 2} cy={BH - 14} r="5" class="dot" />
         {/if}
         {#if m?.title}<title>{m.title}</title>{/if}
       </g>
@@ -70,7 +68,11 @@
   .key.on.white rect { fill: color-mix(in srgb, var(--c) 30%, var(--key-white)); }
   .key.on.black rect { fill: color-mix(in srgb, var(--c) 55%, var(--key-black)); }
   .dot { fill: var(--c); }
-  .key.ghost .dot, .key.scale .dot { opacity: 0.45; }
+  .key.ghost .dot { opacity: 0.45; }
+  /* keys are light in both themes: scale notes get a slate dot (light on black keys) */
+  .white.scale .dot { fill: #4a4e60; }
+  .black.scale .dot { fill: #c9ccd8; }
+  .key.scale .lbl { fill: #fff; }
   .lbl { font-size: 8.5px; font-weight: 800; fill: #fff; font-family: var(--font-ui); pointer-events: none; }
   .key.ghost .lbl { fill: var(--text); }
   .oct { font-size: 8.5px; fill: #8a8d99; font-weight: 700; font-family: var(--font-ui); pointer-events: none; }

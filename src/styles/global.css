@@ -53,6 +53,10 @@
   --accent-ink: #0a0b10;
   --wood-1: #2a1d14;
   --wood-2: #1d140e;
+  /* scale notes that are not chord tones: neutral, but must read clearly on the wood */
+  --scale-dot: #d4d7e3;
+  --scale-ink: #12141c;
+  --scale-edge: rgba(0, 0, 0, 0.55);
   --fret: #8e939f;
   --string: #c9ccd6;
   --inlay: rgba(255, 255, 255, 0.16);
@@ -78,6 +82,9 @@
   --accent-ink: #ffffff;
   --wood-1: #e8d3b8;
   --wood-2: #d9bf9d;
+  --scale-dot: #3b3f50;
+  --scale-ink: #ffffff;
+  --scale-edge: rgba(255, 255, 255, 0.6);
   --fret: #8f8a84;
   --string: #6b6560;
   --inlay: rgba(70, 40, 10, 0.18);

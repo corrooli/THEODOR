@@ -134,7 +134,7 @@
                 <circle {cx} {cy} r="14" class="glow" filter="url(#fb-glow)" />
               {/if}
               {#if m.kind === 'scale'}
-                <circle {cx} {cy} r="9.5" class="dot" />
+                <circle {cx} {cy} r="11" class="dot" />
               {:else}
                 <circle {cx} {cy} r="13.5" class="dot" />
               {/if}
@@ -167,8 +167,9 @@
   .mark.on text { fill: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
   .mark.ghost .dot { fill: color-mix(in srgb, var(--c) 22%, var(--wood-2)); stroke: color-mix(in srgb, var(--c) 70%, transparent); stroke-width: 1.4; }
   .mark.ghost text { fill: var(--c); }
-  .mark.scale .dot { fill: color-mix(in srgb, var(--text) 14%, var(--wood-2)); stroke: color-mix(in srgb, var(--text) 30%, transparent); stroke-width: 1; }
-  .mark.scale text { fill: var(--text-2); font-size: 9.5px; }
+  .mark.scale .dot { fill: var(--scale-dot); stroke: var(--scale-edge); stroke-width: 1.2; }
+  .mark.scale text { fill: var(--scale-ink); font-size: 10.5px; }
+  .mark.scale text.small { font-size: 9px; }
   .mark.guide .dot { fill: color-mix(in srgb, var(--c) 30%, var(--wood-2)); stroke: var(--c); stroke-width: 2; }
   .mark.guide text { fill: #fff; }
   .ring { fill: none; stroke: var(--c); stroke-width: 2; stroke-dasharray: 3 3; opacity: 0.9; }
